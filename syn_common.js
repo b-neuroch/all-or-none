@@ -123,3 +123,6 @@ export function bloomComposer(renderer, scene, camera, strength = 0.9, radius = 
     return { comp, bloom };
   });
 }
+
+// Shared pixel-ratio cap: synapse.js lowers it automatically when the machine can't keep up.
+export const PR = { v: Math.min(devicePixelRatio || 1, 2) };

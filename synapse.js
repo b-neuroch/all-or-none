@@ -2,7 +2,7 @@
 // synapses and how enough input adds up to an action potential. Educational, not to scale.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { membrane, setPulses, taperTube, withAlong, branch, seeded, glowTexture, bloomComposer } from './syn_common.js';
+import { PR, membrane, setPulses, taperTube, withAlong, branch, seeded, glowTexture, bloomComposer } from './syn_common.js';
 import { Closeup } from './syn_closeup.js';
 
 const $ = id => document.getElementById(id);
@@ -817,10 +817,24 @@ function drawTrace() {
 // ------------------------------------------------------------------ frame
 let last = performance.now();
 const smooth = (cur, tgt, k) => cur.lerp(tgt, k);
+const gov = { n: 0, sum: 0, warm: 90 };
+function governor(rawDt) {                                   // keep the frame rate up on big or high-DPI screens
+  if (gov.warm > 0) { gov.warm--; return; }
+  gov.n++; gov.sum += rawDt;
+  if (gov.n < 40) return;
+  const avg = gov.sum / gov.n; gov.n = 0; gov.sum = 0;
+  if (avg > 0.026) {                                         // under ~38 fps
+    if (PR.v > 0.8) { PR.v = Math.max(0.75, PR.v * 0.82); resize(); }
+    else if (fx) { fx = null; close.fx = null; resize(); }   // last resort: drop the glow
+    gov.warm = 30;
+  }
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min((now - last) / 1000, 0.1); last = now;
-  if (hidden) return;
+  const rawDt = (now - last) / 1000;
+  const dt = Math.min(rawDt, 0.1); last = now;
+  if (hidden) { gov.warm = 60; return; }
+  governor(Math.min(rawDt, 0.25));
   const nowR = performance.now();
   const slowTarget = mode === 'play' && nowR < slowUntil ? 0.28 : mode === 'guided' && voHold ? 0.1 : 1; timeScale += (slowTarget - timeScale) * Math.min(dt * 10, 1);
   if (mode === 'play') shot = nowR < lastAPreal + 700 ? 'apcam' : 'play';      // zoom in on each spike, then straight back
@@ -890,7 +904,7 @@ function frame(now) {
   drawTrace();
 }
 function resize() {
-  const r = stage.getBoundingClientRect(); const d = Math.min(devicePixelRatio || 1, 2);
+  const r = stage.getBoundingClientRect(); const d = PR.v;
   renderer.setPixelRatio(d); renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
   camera.fov = camera.aspect < 0.9 ? Math.min(2 * Math.atan(Math.tan(19 * Math.PI / 180) * 0.9 / camera.aspect) * 180 / Math.PI, 85) : 38;   // portrait phones: keep the neuron in frame
@@ -947,6 +961,7 @@ window.synapse = {
   setInput(level) { rateE = Math.min(Math.max(level, 0), 1); $('s-exc').value = Math.round(rateE * 100); },
   setRates(e, i) { rateE = e; rateI = i; $('s-exc').value = Math.round(e * 100); $('s-inh').value = Math.round(i * 100); },
   setSpeed(s) { freeSpeed = s; $('s-speed').value = Math.round(s * 100); },
+  voiceSpeaking: () => VO.speaking,
   setVoice(on) { VO.on = !!on; if (!on) VO.a.pause(); },
   setPaused(p) { paused = !!p; if (p) VO.a.pause(); }, setHidden(h) { const was = hidden; hidden = !!h; if (h) VO.a.pause(); if (!h) { last = performance.now(); if (was) window.synapse.showTitle(); } },
   restart() { spikes.length = kernels.length = blobs.length = 0; ap = null; restartGuided(); },

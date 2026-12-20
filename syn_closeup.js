@@ -1,7 +1,7 @@
 // The 3D synapse close-up: a cut-away axon terminal above, the receiving spine below, and the
 // molecules that carry the signal across. Each release plays out as a small particle simulation.
 import * as THREE from 'three';
-import { membrane, withAlong, seeded, bloomComposer } from './syn_common.js';
+import { PR, membrane, withAlong, seeded, bloomComposer } from './syn_common.js';
 
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const COL = {
@@ -261,7 +261,7 @@ export class Closeup {
 
   resize() {
     const r = this.canvas.getBoundingClientRect(); if (!r.width) return;
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const d = PR.v;
     this.renderer.setPixelRatio(d); this.renderer.setSize(r.width, r.height, false);
     this.camera.aspect = r.width / r.height; this.camera.updateProjectionMatrix();
     if (this.fx) { this.fx.comp.setPixelRatio(d); this.fx.comp.setSize(r.width, r.height); }

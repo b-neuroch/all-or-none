@@ -1,3 +1,9 @@
+# All-or-None + Brain Rhythms
+
+Two pages, one site:
+- `/` is the **All-or-None** neuron game.
+- `/brain/` is **Brain Rhythms**, a zoomable cortex with brain states, rhythms and five conditions (epilepsy, ADHD, Alzheimer's, schizophrenia, Parkinson's). About 28 MB, mostly the brain data.
+
 # All-or-None: a neuron game
 
 A 3D neuron you play. Guided tour, free sandbox and a three-round game for six conditions
@@ -23,4 +29,5 @@ SPACE fires, B brakes, H replays the tutorial, S skips it. On touch screens, big
 Share a condition directly: `?condition=parkinsons&mode=play`
 
 ## Credits
+Background music: "Zelda style" (file big_reggie-zelda-style-343928) from Pixabay, used under the Pixabay Content License. Music starts on the first click; the ♪ button mutes it,, at a steady low volume.
 Built with three.js (MIT). Narration clips were generated with ElevenLabs; check their terms for your plan before publishing commercially.

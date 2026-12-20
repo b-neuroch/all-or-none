@@ -43,3 +43,19 @@ if (matchMedia('(pointer:coarse)').matches) {
 }
 
 $('burger').onclick = () => document.body.classList.toggle('ctlopen');
+
+// ---- background music: starts on the first click at a steady low volume, remembers mute
+const bgm = new Audio('music/bgm.mp3'); bgm.loop = true; bgm.preload = 'auto';
+let muted = false; try { muted = localStorage.getItem('aon-mute') === '1'; } catch (e) {}
+let vol = 0, started = false;
+const LEVEL = 0.16;                                     // steady and low, so narration sits on top of it
+const syncBtn = () => $('mute').classList.toggle('off', muted);
+function startMusic() { if (started) return; started = true; bgm.volume = 0; bgm.play().catch(() => { started = false; }); }
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, startMusic, { once: false, passive: true }));
+$('mute').onclick = e => { e.stopPropagation(); muted = !muted; try { localStorage.setItem('aon-mute', muted ? '1' : '0'); } catch (err) {} syncBtn(); startMusic(); };
+syncBtn();
+setInterval(() => {
+  const target = muted || document.hidden ? 0 : LEVEL;
+  vol += (target - vol) * 0.18; bgm.volume = Math.max(0, Math.min(1, vol));
+  if (document.hidden && !bgm.paused) bgm.pause(); else if (!document.hidden && started && bgm.paused && !muted) bgm.play().catch(() => {});
+}, 100);
